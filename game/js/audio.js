@@ -1,49 +1,50 @@
-// audio.js — synthesized sound for Emberfall: no audio files, just small
-// oscillator shapes — a chop, a pick-up pop, a munch, the fire's little
-// chime when it is fed, a wolf's growl, a hurt thud, and dawn's chord.
+// audio.js — tiny WebAudio synth for Emberfall: no audio files, every sound is
+// an oscillator blip shaped by a gain envelope. Created lazily on the first
+// key press or click, so the page never needs autoplay permission up front.
 
-export class SoundKit {
+export class SoundBank {
   constructor() {
-    this.ctx = null;
-    this.enabled = true;
+    this.audio = null;
+    this.muted = false;
   }
 
   unlock() {
-    if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) this.ctx = new AC();
+    if (this.audio) return;
+    try {
+      const Ctx = window.AudioContext ?? window.webkitAudioContext;
+      this.audio = new Ctx();
+    } catch {
+      this.audio = null;
     }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
   }
 
-  blip(from, to, seconds, type = 'square', volume = 0.09, delay = 0) {
-    if (!this.ctx || !this.enabled) return;
-    const t = this.ctx.currentTime + delay;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(from, t);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(26, to), t + seconds);
-    gain.gain.setValueAtTime(volume, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + seconds);
-    osc.connect(gain).connect(this.ctx.destination);
-    osc.start(t);
-    osc.stop(t + seconds);
+  tone(start, end, length, shape = 'sine', loud = 0.08, when = 0) {
+    if (!this.audio || this.muted) return;
+    const now = this.audio.currentTime + when;
+    const osc = this.audio.createOscillator();
+    const amp = this.audio.createGain();
+    osc.type = shape;
+    osc.frequency.setValueAtTime(Math.max(24, start), now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(24, end), now + length);
+    amp.gain.setValueAtTime(loud, now);
+    amp.gain.exponentialRampToValueAtTime(0.001, now + length);
+    osc.connect(amp);
+    amp.connect(this.audio.destination);
+    osc.start(now);
+    osc.stop(now + length + 0.02);
   }
 
-  click() { this.blip(660, 480, 0.05, 'triangle', 0.06); }
-  swing() { this.blip(900, 300, 0.08, 'sine', 0.05); }
-  thud() { this.blip(240, 70, 0.12, 'square', 0.14); }
-  craft() { this.blip(330, 220, 0.08, 'square', 0.1); this.blip(520, 700, 0.1, 'triangle', 0.07, 0.07); }
-  sizzle() { this.blip(1400, 900, 0.16, 'sawtooth', 0.03); this.blip(1200, 800, 0.14, 'sawtooth', 0.03, 0.1); }
-  shriek() { this.blip(1500, 2400, 0.35, 'sawtooth', 0.07); this.blip(1900, 900, 0.4, 'sawtooth', 0.05, 0.12); }
-  chop() { this.blip(300, 90, 0.09, 'square', 0.13); }
-  pick() { this.blip(880, 1320, 0.07, 'sine', 0.08); }
-  eat() { this.blip(420, 240, 0.1, 'sine', 0.09); this.blip(380, 220, 0.1, 'sine', 0.08, 0.12); }
-  feed() { this.blip(520, 780, 0.12, 'triangle', 0.08); this.blip(700, 990, 0.14, 'triangle', 0.06, 0.08); }
-  growl() { this.blip(96, 55, 0.4, 'sawtooth', 0.11); }
-  thunder() { this.blip(110, 32, 0.9, 'sawtooth', 0.13); this.blip(64, 28, 1.2, 'square', 0.07, 0.1); }
-  hurt() { this.blip(210, 60, 0.18, 'square', 0.15); }
-  dawn() { this.blip(392, 392, 0.16, 'triangle', 0.08); this.blip(494, 494, 0.16, 'triangle', 0.08, 0.13); this.blip(587, 587, 0.3, 'triangle', 0.09, 0.26); }
-  win() { [523, 659, 784, 1046].forEach((f, i) => this.blip(f, f, 0.22, 'square', 0.07, i * 0.13)); }
+  chopWood() { this.tone(210, 70, 0.09, 'square', 0.12); }
+  gather() { this.tone(740, 1180, 0.07, 'sine', 0.07); }
+  munch() { this.tone(430, 250, 0.1, 'sine', 0.09); this.tone(390, 230, 0.1, 'sine', 0.07, 0.11); }
+  stoke() { this.tone(520, 820, 0.12, 'triangle', 0.08); this.tone(680, 990, 0.14, 'triangle', 0.05, 0.07); }
+  swing() { this.tone(320, 140, 0.08, 'sawtooth', 0.06); }
+  thud() { this.tone(150, 60, 0.16, 'square', 0.14); }
+  snarl() { this.tone(95, 52, 0.42, 'sawtooth', 0.1); }
+  yelp() { this.tone(620, 180, 0.16, 'square', 0.08); }
+  hurt() { this.tone(200, 55, 0.18, 'square', 0.14); }
+  craft() { this.tone(520, 520, 0.09, 'triangle', 0.07); this.tone(780, 780, 0.11, 'triangle', 0.07, 0.09); }
+  sunrise() { this.tone(392, 392, 0.18, 'triangle', 0.07); this.tone(494, 494, 0.18, 'triangle', 0.07, 0.14); this.tone(587, 587, 0.34, 'triangle', 0.08, 0.28); }
+  triumph() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, f, 0.24, 'square', 0.06, i * 0.14)); }
+  tap() { this.tone(660, 480, 0.05, 'triangle', 0.05); }
 }

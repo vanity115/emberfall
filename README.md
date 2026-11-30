@@ -1,34 +1,40 @@
-# Emberfall
+# Emberfall: 99 Nights in the Forest
 
-[![make.fun · best-survival-game-20261130-2200](https://make.fun/badge/best-survival-game-20261130-2200.svg)](https://make.fun/bounty/best-survival-game-20261130-2200?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
-[![rank](https://make.fun/badge/best-survival-game-20261130-2200/vanity115/emberfall/rank.svg)](https://make.fun/bounty/best-survival-game-20261130-2200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
-[![reward](https://make.fun/badge/best-survival-game-20261130-2200/vanity115/emberfall/reward.svg)](https://make.fun/bounty/best-survival-game-20261130-2200?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
+A browser survival game — a homage to *99 Nights in the Forest*. You are alone
+in a dark forest with one campfire. Survive three nights.
 
-**Emberfall: 99 Nights in the Forest** — an original survival game that plays offline in a desktop browser from its own files. One campfire stands at the clearing's heart, and the law of the forest is simple: **the fire must not go out.**
+## How to play
 
-The fire burns day and night. Feed it wood and it grows — five levels of flame, each reaching further into the dark. By day you chop wood, mine stone, pick berries, and hunt rabbits; you craft a **spear**, a **torch**, a **bedroll**, a **pelt coat**, a healing **poultice**. Wolves drop meat and pelts; meat is cooked at the fire, never eaten raw twice. At night the wolves prowl the firelight's edge and will not cross it, the cold hunts anyone who strays, and rain nights burn the fire twice as fast. And from the second night, something tall with antlers stands in the trees and watches. Linger in the dark too long and **the Deer** charges. The light is the only law. Survive 99 nights.
+- **Move** — WASD or arrow keys.
+- **E** — gather: chop trees for wood, pick up stone, gather berries, collect
+  branches; by the fire with raw meat, cook it.
+- **Space** — swing your spear (wolves, the Deer, rabbits). Without a spear it
+  is only a shove.
+- **F** — feed the fire with 1 wood (stand close). The fire has 5 levels and
+  burns down faster at night — faster still in the rain.
+- **R** — eat (cooked meat, then berries). **H** — use a poultice. **B** — rest
+  by the fire with a bedroll (once a night).
+- **1–5** — craft: spear (2 wood + 1 stone), torch (2 wood), bedroll
+  (3 wood + 1 pelt), pelt coat (3 pelt), poultice (2 berries).
 
-## Play it
+## Surviving
 
-Open `game/index.html` in a desktop browser — no server, no network, no build step.
+- **Hunger** falls all the time; **warmth** falls at night away from the fire.
+  If either hits zero, your health drains.
+- **Wolves** circle the firelight at night and close in to bite. A spear kills
+  one in two hits; a pelt is yours to keep.
+- **The Deer** watches from the treeline from night two. Come too close and it
+  charges — 26 damage. Three spear hits bring it down.
+- **Rain** nights drain the fire fast.
+- Survive until dawn after the third night to win.
 
-- **Move** — WASD / arrow keys
-- **E** — gather at trees, rocks and bushes · feed the fire beside it · sleep at your bedroll
-- **SPACE / J** — swing (a spear, once crafted, hits twice as hard)
-- **F** — eat your best food · **R** — cook raw meat at the fire
-- **1–5** (or click) — craft: Spear · Torch · Bedroll · Pelt coat · Poultice
-- **P** pause · **M** mute
+## Run it
 
-## How it is made
+```sh
+node serve.ts        # http://localhost:8080/
+MAKEFUN_OUTPUT_DIR=out node main.ts   # writes out/dossier.json
+```
 
-Plain HTML, CSS and JavaScript in `game/` — no framework, no assets, everything drawn and sounded in code:
-
-- `game/js/main.js` — state, the day/dusk/night cycle, the ever-burning campfire and its levels, crafting, combat, needs (health, hunger, warmth), rabbits, wolves, the Deer, rain nights, the HUD, crafting panel and minimap.
-- `game/js/world.js` — the forest itself: layered grass and wildflowers, pines and mossy oaks, the growing campfire, the hooded survivor, rabbits, wolves, and the tall silhouette with the unblinking eyes.
-- `game/js/audio.js` — every sound synthesized with WebAudio: chops, feeds, growls, thunder, a shriek.
-
-`main.ts` builds the hand-in dossier with the vendored make.fun library; `serve.ts` is a tiny local server for development. Screenshots are staged from the game itself (`game/index.html?shot=menu|day|dusk|night`).
-
-## License
-
-MIT — see `LICENSE`.
+Screenshots are staged scenes: `?shot=menu`, `?shot=day`, `?shot=dusk`,
+`?shot=night`. Plain canvas 2D, no libraries, no network. Sound is a tiny
+WebAudio synth (`game/js/audio.js`).
